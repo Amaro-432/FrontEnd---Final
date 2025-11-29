@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style1.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+    crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+  <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+    <img src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;">
+    <h1 id="Titulo">QUESO & SABOR.</h1>
+  </div>
+  <div id="navbar"></div>
+
+
+  <!-- LOGIN -->
+  <div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-lg p-4" style="max-width: 400px; width: 100%;">
+      <h3 class="text-center mb-4">Iniciar Sesión</h3>
+      <form>
+        <div class="mb-3">
+          <label for="email" class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" id="email" placeholder="Ingrese su correo">
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Contraseña</label>
+          <input type="password" class="form-control" id="password" placeholder="Ingrese su contraseña">
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </div>
+      </form>
+      <div class="text-center mt-3">
+        <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+      <hr>
+      <p class="text-center">¿No tienes cuenta?
+        <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#registerModal">
+          Regístrate aquí
+        </a>
+      </p>
+    </div>
+  </div>
+  <script>
+    document.querySelector('.card form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("http://localhost:8000/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!res.ok) {
+          alert("Error al conectar con el servidor.");
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.error) {
+          alert("Credenciales inválidas.");
+          return;
+        }
+
+        // ⭕ IMPORTANTE: backend ahora devuelve usuario + token
+        const usuario = data.usuario;
+        const token = data.token;
+
+        if (!usuario || !token) {
+          alert("Respuesta inválida del servidor.");
+          return;
+        }
+
+        // Guardar en localStorage
+        localStorage.setItem("token", token);
+        localStorage.setItem("rol", usuario.rol);
+        localStorage.setItem("usuario", JSON.stringify(usuario));
+
+        // Limpiar carrito local viejo
+        localStorage.removeItem("carrito");
+
+        // Redirigir según rol
+        if (usuario.rol === "admin" || usuario.rol === "dueno") {
+          window.location.href = "administrar-pedidos.html";
+        } else if (usuario.rol === "edd") {
+          window.location.href = "ordenes-despacho.html";
+        } else {
+          window.location.href = "website.html";
+        }
+
+
+
+      } catch (error) {
+        console.error("Error:", error);
+        alert("No se pudo comunicar con el servidor.");
+      }
+    });
+  </script>
+
+
+
+
+
+
+  <!-- MODAL REGISTRO -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="registerModalLabel">Crear cuenta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="name" class="form-label">Nombre completo</label>
+              <input type="text" class="form-control" id="name" placeholder="Ingrese su nombre">
+            </div>
+            <div class="mb-3">
+              <label for="regEmail" class="form-label">Correo electrónico</label>
+              <input type="email" class="form-control" id="regEmail" placeholder="Ingrese su correo">
+            </div>
+            <div class="mb-3">
+              <label for="regPassword" class="form-label">Contraseña</label>
+              <input type="password" class="form-control" id="regPassword" placeholder="Cree una contraseña">
+            </div>
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirmar contraseña</label>
+              <input type="password" class="form-control" id="confirmPassword" placeholder="Repita su contraseña">
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success">Registrarse</button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <small class="text-muted">¿Ya tienes cuenta? <a href="#" data-bs-dismiss="modal">Inicia sesión</a></small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.querySelector("#registerModal form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById("name").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+
+      // ❌ No permitir nombre vacío
+      if (!nombre) {
+        alert("Debe ingresar un nombre válido.");
+        return;
+      }
+
+      // ❌ Passwords deben coincidir
+      if (password !== confirm) {
+        alert("Las contraseñas no coinciden.");
+        return;
+      }
+
+      const res = await fetch("http://localhost:8000/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre,
+          email,
+          password,
+          rol: "cliente"
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error === "Debe ingresar un nombre válido") {
+        alert("Debe ingresar un nombre válido.");
+        return;
+      }
+
+      if (data.error === "Correo ya registrado") {
+        alert("Este correo ya está registrado. Intente iniciar sesión.");
+        return;
+      }
+
+      if (!res.ok) {
+        alert("Error al registrar usuario.");
+        return;
+      }
+
+      alert("Cuenta creada exitosamente.");
+      document.querySelector("#registerModal .btn-close").click();
+    });
+  </script>
+
+
+
+  <!-- MODAL RECUPERAR CONTRASEÑA -->
+  <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title" id="forgotPasswordModalLabel">Recuperar contraseña</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="forgotPasswordForm">
+            <div class="mb-3">
+              <label for="recoveryEmail" class="form-label">Correo electrónico</label>
+              <input type="email" class="form-control" id="recoveryEmail" placeholder="Ingrese su correo registrado"
+                required>
+            </div>
+            <div id="recoveryMessage" class="mt-3"></div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Solicitar enlace de recuperación</button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <small class="text-muted">Se enviará un enlace a su correo para restablecer la contraseña.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    fetch("navbar.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("navbar").innerHTML = data;
+      })
+      .then(() => {
+        // Ejecutar la actualización una vez cargado el navbar
+        actualizarNavbar();
+        actualizarCarritoCount(); // refresca contador al cargar
+      });
+  </script>
+
+  <script src="navbar-session.js"></script>
+
+  <footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+      <div class="row">
+        <!-- Información de la empresa -->
+        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+          <h5>🧀 Queso & Sabor</h5>
+          <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+        </div>
+
+        <!-- Enlaces rápidos -->
+        <div class="col-md-6 text-center text-md-end">
+          <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+          <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+          <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+          <a href="#" class="text-white text-decoration-none">Despacho</a>
+        </div>
+      </div>
+    </div>
+  </footer>

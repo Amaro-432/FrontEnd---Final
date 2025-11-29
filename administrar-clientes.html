@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+    <!-- Layout principal -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+
+            <nav class="col-md-2 bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                style="min-height: 90vh;">
+                <div>
+                    <!-- Logo y título -->
+                    <div class="text-center mb-4">
+                        <img src="images/queso.png" alt="Logo Queso & Sabor" class="rounded-circle mb-2"
+                            style="width: 60px;">
+                        <h4 class="fw-bold">🧀 Queso & Sabor</h4>
+                    </div>
+
+                    <!-- Menú principal -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-pedidos.html">
+                                📦 <span>Pedidos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="disponibilidad-productos.html">
+                                🧀 <span>Productos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-clientes.html">
+                                👥 <span>Clientes</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-roles.html">
+                                🧑<span>Roles</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="reporte-ventas.html">
+                                📊 <span>Reportes</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cierre de sesión -->
+                <div class="mt-4">
+                    <a class="nav-link text-danger d-flex align-items-center gap-2" href="#" onclick="cerrarSesion()">
+                        🔒 <span>Cerrar sesión</span>
+                    </a>
+                </div>
+            </nav>
+
+
+            <!-- Contenido principal -->
+            <main class="col-md-10 p-0">
+                <!-- Breadcrumb, título, tabla, etc. -->
+                <section class="p-0">
+                    <nav aria-label="breadcrumb" class="mb-3 mt-0">
+                        <ol class="breadcrumb bg-black p-2">
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="website.html">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="administrar-pedidos.html">Área de administración</a>
+                            </li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">Lista de clientes</li>
+                        </ol>
+                    </nav>
+                </section>
+                <div class="container my-5">
+                    <h2 class="text-center mb-4">👥 Lista de Clientes</h2>
+                    <div class="card p-4 shadow-sm">
+                        <!-- Filtro de búsqueda -->
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="filtroCliente"
+                                placeholder="Buscar por nombre o correo..." onkeyup="filtrarClientes()">
+                        </div>
+
+                        <!-- Tabla de clientes -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Teléfono</th>
+                                        <th>Dirección</th>
+                                        <th>Comuna</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaClientes">
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+    <script src="clientes.js"></script>
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+
+
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>

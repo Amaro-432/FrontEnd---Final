@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    <script>
+        const token1 = localStorage.getItem("token");
+        const rol = localStorage.getItem("rol");
+
+        if (!token1 || (rol !== "admin" && rol !== "dueno")) {
+            window.location.href = "login.html";
+        }
+
+    </script>
+    
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+    <!-- Layout principal -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+
+            <nav class="col-md-2 bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                style="min-height: 90vh;">
+                <div>
+                    <!-- Logo y título -->
+                    <div class="text-center mb-4">
+                        <img src="images/queso.png" alt="Logo Queso & Sabor" class="rounded-circle mb-2"
+                            style="width: 60px;">
+                        <h4 class="fw-bold">🧀 Queso & Sabor</h4>
+                    </div>
+
+                    <!-- Menú principal -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-pedidos.html">
+                                📦 <span>Pedidos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="disponibilidad-productos.html">
+                                🧀 <span>Productos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-clientes.html">
+                                👥 <span>Clientes</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-roles.html">
+                                🧑 <span>Roles</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="reporte-ventas.html">
+                                📊 <span>Reportes</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cierre de sesión -->
+                <div class="mt-4">
+                    <a class="nav-link text-danger d-flex align-items-center gap-2" href="#" onclick="cerrarSesion()">
+                        🔒 <span>Cerrar sesión</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Contenido principal -->
+            <main class="col-md-10 p-0">
+                <!-- Breadcrumb, título, tabla, etc. -->
+                <section class="p-0">
+                    <nav aria-label="breadcrumb" class="mb-3 mt-0">
+                        <ol class="breadcrumb bg-black p-2">
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="website.html">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="administrar-pedidos.html">Área de administración</a>
+                            </li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">Roles</li>
+                        </ol>
+                    </nav>
+                </section>
+
+                <div class="container-fluid my-5">
+                    <h2 class="text-center mb-4">🔐 Administración de Roles</h2>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="card p-4 shadow-sm">
+                                <!-- Buscar por correo -->
+                                <div class="mb-3">
+                                    <label for="buscarCorreo" class="form-label">Buscar por correo:</label>
+                                    <div class="input-group">
+                                        <input type="email" class="form-control" id="buscarCorreo"
+                                            placeholder="cliente@ejemplo.com">
+                                        <button class="btn btn-outline-primary" type="button"
+                                            onclick="validarCorreo()">Validar correo</button>
+
+                                    </div>
+                                </div>
+
+                                <!-- Mensajes de validación -->
+                                <div id="mensajeExito" class="alert alert-success d-none" role="alert">
+                                    Resultado de validación: correo válido ✔
+                                </div>
+                                <div id="mensajeError" class="alert alert-danger d-none" role="alert">
+                                    Correo inválido, ingrese uno correcto ❌
+                                </div>
+
+                                <!-- Información del usuario -->
+                                <div id="infoUsuario" class="mt-4 d-none">
+                                    <div class="mb-3">
+                                        <label class="form-label">Usuario:</label>
+                                        <input type="text" class="form-control" id="correoUsuario" disabled>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Rol actual:</label>
+                                        <input type="text" class="form-control" id="rolActual" disabled>
+                                    </div>
+
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Asignar nuevo rol:</label>
+                                        <select class="form-select" id="nuevoRol">
+                                            <option selected disabled>Selecciona un nuevo rol</option>
+                                            <option value="edd">Encargado de despachos</option>
+                                            <option value="Cliente">Cliente</option>
+                                            <option value="admin">Administrador</option>
+                                            <option value="dueno">Dueño</option>
+                                        </select>
+
+                                    </div>
+                                </div>
+
+                                <!-- Botones de acción -->
+                                <div class="d-flex justify-content-between mt-4">
+                                    <button type="reset" class="btn btn-outline-danger"
+                                        onclick="resetFormulario()">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary"
+                                        onclick="guardarRol()">Guardar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script>
+        const API_URL = "http://localhost:8000/usuario";
+        const token = localStorage.getItem("token");
+
+        function formatearRol(rol) {
+            const roles = {
+                cliente: "Cliente",
+                Cliente: "Cliente",
+                admin: "Administrador",
+                dueno: "Dueño",
+                edd: "Encargado de despachos"
+            };
+            return roles[rol] || rol;
+        }
+
+        async function validarCorreo() {
+            const correo = document.getElementById('buscarCorreo').value.trim();
+            const mensajeExito = document.getElementById('mensajeExito');
+            const mensajeError = document.getElementById('mensajeError');
+            const infoUsuario = document.getElementById('infoUsuario');
+            const correoUsuario = document.getElementById('correoUsuario');
+            const rolActual = document.getElementById('rolActual');
+
+            // Reset visual
+            mensajeExito.classList.add('d-none');
+            mensajeError.classList.add('d-none');
+            infoUsuario.classList.add('d-none');
+
+            if (correo === '') {
+                mensajeError.textContent = '⚠️ Debes ingresar un correo válido';
+                mensajeError.classList.remove('d-none');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/by-email/${correo}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (!res.ok) {
+                    mensajeError.textContent = '❌ Correo no registrado en el sistema';
+                    mensajeError.classList.remove('d-none');
+                    return;
+                }
+
+                const usuario = await res.json();
+
+                // Mostrar datos
+                mensajeExito.classList.remove('d-none');
+                correoUsuario.value = usuario.email;
+                rolActual.value = formatearRol(usuario.rol);
+                infoUsuario.classList.remove('d-none');
+
+                // Guardar ID para el PUT
+                localStorage.setItem("usuarioRolEditado", usuario._id);
+            } catch (err) {
+                mensajeError.textContent = '❌ Error de conexión con el servidor';
+                mensajeError.classList.remove('d-none');
+            }
+        }
+        async function guardarRol() {
+            const idUsuario = localStorage.getItem("usuarioRolEditado");
+            const nuevoRol = document.getElementById('nuevoRol').value;
+
+            if (!idUsuario) {
+                alert("Primero valida un correo");
+                return;
+            }
+
+            if (!nuevoRol || nuevoRol === 'Selecciona un nuevo rol') {
+                alert('Por favor selecciona un nuevo rol');
+                return;
+            }
+
+            // Normalizar roles a minúscula
+            const rolNormalizado = nuevoRol.toLowerCase();
+
+            try {
+                const res = await fetch(`${API_URL}/${idUsuario}/rol`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ rol: rolNormalizado })
+                });
+
+                if (res.ok) {
+                    alert(`✅ Rol actualizado para el usuario a "${nuevoRol}"`);
+                } else {
+                    const error = await res.json();
+                    alert(`⚠️ Error al actualizar rol: ${error.detail || res.status}`);
+                }
+            } catch (err) {
+                alert("⚠️ Error de conexión con el servidor");
+            }
+        }
+
+
+    </script>
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>

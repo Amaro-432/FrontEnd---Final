@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metodo de pago</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+    <section class="p-0">
+        <nav aria-label="breadcrumb" class="mb-3 mt-0">
+            <ol class="breadcrumb bg-black p-2">
+                <li class="breadcrumb-item">
+                    <a class="text-white" href="website.html">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a class="text-white" href="carrito-de-compras.html">Carrito de compras</a>
+                </li>
+                <li class="breadcrumb-item active text-white" aria-current="page">Proceso de pago</li>
+            </ol>
+        </nav>
+    </section>
+    <div class="container my-5 px-5 " style="min-height: 60vh;">
+        <h2 class="text-center mb-4">💳 Proceso de pago</h2>
+        <div class="row">
+            <!-- Formulario de tarjeta -->
+            <div class="col-md-6">
+                <div class="card shadow-sm p-4">
+                    <h5 class="mb-3">Pago con tarjeta bancaria</h5>
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre en la tarjeta:</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Número de la tarjeta:</label>
+                            <input type="text" class="form-control" maxlength="24" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Expiración:</label>
+                                <input type="text" class="form-control" placeholder="MM" maxlength="2" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">&nbsp;</label>
+                                <input type="text" class="form-control" placeholder="AA" maxlength="2" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">CVV:</label>
+                                <input type="text" class="form-control" maxlength="3" required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-danger">Cancelar</button>
+                            <button type="submit" class="btn btn-success">Confirmar Compra</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resumen del pedido -->
+            <div class="col-md-6">
+                <div class="card bg-primary p-4 shadow-sm text-white">
+                    <h5 class="mb-3">Resumen del pedido</h5>
+                    <ul class="list-unstyled" id="resumen-pedido">
+                        <li><strong>Pedido N°:</strong> <span id="pedido-numero"></span></li>
+                        <li><strong>Cliente:</strong> <span id="cliente-nombre"></span></li>
+                        <li><strong>Dirección:</strong> <span id="cliente-direccion"></span></li>
+                        <li><strong>Productos:</strong></li>
+                        <ul id="productos-lista"></ul>
+                        <hr>
+                        <li><strong>Total:</strong> <span id="pedido-total">$0</span></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const formularioPago = document.querySelector("form");
+            const botonConfirmar = formularioPago.querySelector("button[type='submit']");
+
+            botonConfirmar.addEventListener("click", async (event) => {
+                event.preventDefault();
+
+                const token = localStorage.getItem("token");
+                const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+                const numeroPedidoGuardado = localStorage.getItem("numeroPedido");
+
+                if (!token || !usuario.id) return mostrarMensajeError("Sesión no válida.");
+                if (!numeroPedidoGuardado) return mostrarMensajeError("No se encontró el pedido.");
+
+                try {
+                    // 1) Traer todos los pedidos del usuario
+                    const resHistorial = await fetch(`http://localhost:8000/pedido/${usuario.id}`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    });
+
+                    if (!resHistorial.ok) return mostrarMensajeError("Error al consultar pedidos.");
+                    const pedidos = await resHistorial.json();
+
+                    const pedidoActual = pedidos.find(p => p.numeroPedido == numeroPedidoGuardado);
+                    if (!pedidoActual) return mostrarMensajeError("Pedido no encontrado.");
+
+                    // 2) Llamar al backend para INICIAR Webpay
+                    const iniciarPayload = {
+                        pago: {
+                            idUsuario: usuario.id,
+                            idPedido: pedidoActual.id,
+                            monto: pedidoActual.total,
+                            metodo: "webpay",
+                            estado: "pendiente"
+                        },
+                        items: [] // no necesarios porque se leerán desde el pedido
+                    };
+
+                    const resWP = await fetch("http://localhost:8000/pago/iniciar", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify(iniciarPayload)
+                    });
+
+                    const data = await resWP.json();
+
+                    if (!resWP.ok) return mostrarMensajeError("No se pudo iniciar Webpay.");
+
+                    const { token: tokenWS, url } = data;
+
+                    // 3) Guardar información mientras se paga
+                    localStorage.setItem("webpay_token", tokenWS);
+                    localStorage.setItem("webpay_pedidoId", pedidoActual.id);
+
+                    // 4) Redirigir a Webpay (flujo oficial)
+                    const form = document.createElement("form");
+                    form.method = "POST";
+                    form.action = url;
+
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = "token_ws";
+                    input.value = tokenWS;
+
+                    form.appendChild(input);
+                    document.body.appendChild(form);
+
+                    form.submit();
+
+
+                } catch (error) {
+                    console.error("Error iniciando Webpay:", error);
+                    mostrarMensajeError("Error inesperado.");
+                }
+            });
+
+            function mostrarMensajeError(msg) {
+                let alerta = formularioPago.querySelector(".alert");
+                if (alerta) alerta.remove();
+
+                alerta = document.createElement("div");
+                alerta.className = "alert alert-danger mt-3";
+                alerta.textContent = msg;
+                formularioPago.appendChild(alerta);
+
+                setTimeout(() => alerta.remove(), 4000);
+            }
+        });
+    </script>
+
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const token = localStorage.getItem("token");
+            const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+            const numeroPedidoGuardado = localStorage.getItem("numeroPedido");
+
+            const productosLista = document.getElementById("productos-lista");
+            const totalSpan = document.getElementById("pedido-total");
+            const nombreCliente = document.getElementById("cliente-nombre");
+            const direccionCliente = document.getElementById("cliente-direccion");
+            const numeroPedidoSpan = document.getElementById("pedido-numero");
+
+            try {
+                // Validar sesión
+                if (!token || !usuario.id) {
+                    alert("Sesión no válida. Por favor inicia sesión.");
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                // Esperar brevemente para evitar carrera de confirmación
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                // Consultar historial de pedidos
+                const resHistorial = await fetch(`http://localhost:8000/pedido/${usuario.id}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (!resHistorial.ok) {
+                    if (resHistorial.status === 401) {
+                        alert("Tu sesión ha expirado. Inicia sesión nuevamente.");
+                        window.location.href = "/login.html";
+                        return;
+                    }
+                    if (resHistorial.status === 403) {
+                        alert("No tienes permisos para ver estos pedidos.");
+                        return;
+                    }
+                    throw new Error("Error al consultar pedidos");
+                }
+
+                const pedidos = await resHistorial.json();
+
+                // Buscar el pedido confirmado
+                let pedidoActual = pedidos.find(p => p.numeroPedido == numeroPedidoGuardado);
+
+                if (!pedidoActual) {
+                    numeroPedidoSpan.textContent = "Pedido no encontrado";
+                    productosLista.innerHTML = "<li>No se encontraron productos para este pedido.</li>";
+                    totalSpan.textContent = "$0";
+                    return;
+                }
+
+                // Mostrar productos
+                productosLista.innerHTML = "";
+                let total = 0;
+
+                pedidoActual.items.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = `${item.nombre} (x${item.cantidad}) - $${item.subtotal}`;
+                    productosLista.appendChild(li);
+                    total += item.subtotal;
+                });
+
+                totalSpan.textContent = `$${total}`;
+
+                // Mostrar datos del cliente y número de pedido
+                nombreCliente.textContent = usuario.perfil?.nombre || usuario.nombre || "Sin nombre";
+                direccionCliente.textContent = usuario.perfil?.direccion || "Sin dirección";
+                numeroPedidoSpan.textContent = `Pedido N° ${pedidoActual.numeroPedido}`;
+
+                // Opcional: limpiar numeroPedido si ya se mostró
+                // localStorage.removeItem("numeroPedido");
+
+            } catch (error) {
+                console.error("Error al cargar el resumen del pedido:", error);
+                productosLista.innerHTML = "<li>Error al cargar productos.</li>";
+                totalSpan.textContent = "$0";
+                numeroPedidoSpan.textContent = "Error";
+            }
+        });
+    </script>
+
+
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</html>

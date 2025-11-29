@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-sm bg-primary navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="website.html">
+                <img src="images/queso.png" alt="Avatar Logo" style="width:40px;" class="rounded-pill">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="collapsibleNavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-light" href="website.html">INICIO</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-light" href="catalogo.html">QUESOS</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-light" href="#" data-bs-toggle="modal" data-bs-target="#nosotrosModal">
+                            NOSOTROS
+                        </a>
+                    </li>
+
+                </ul>
+
+                <!-- Carrito -->
+                <a href="carrito-de-compras.html" class="btn btn-light me-3 position-relative">
+                    <i class="bi bi-cart4" style="font-size: 1.7rem;"></i>
+                    <span id="carrito-count"
+                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        0
+                    </span>
+                </a>
+
+                <!-- Dropdown Usuario -->
+                <div class="dropdown me-3" id="userDropdownContainer">
+                    <button class="btn btn-light dropdown-toggle" type="button" id="dropdownUser"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="images/img_user.png" alt="Logo usuario" style="width:40px;" class="rounded-pill">
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end" id="userMenu">
+                        <!-- Se rellena dinámicamente -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+     <div class="modal fade" id="nosotrosModal" tabindex="-1" aria-labelledby="nosotrosModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          
+          <!-- Header -->
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="nosotrosModalLabel">Sobre Nosotros</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          
+          <!-- Body -->
+          <div class="modal-body">
+            <p>
+              En nuestra tienda creemos que el queso es mucho más que un alimento: es cultura, tradición y pasión. 
+              Trabajamos junto a pequeños productores locales que mantienen vivas las técnicas artesanales, 
+              utilizando leche fresca y procesos naturales que dan como resultado quesos únicos en sabor y calidad.
+            </p>
+            <p>
+              Cada pieza que ofrecemos cuenta una historia: la de quienes aman su oficio y la de quienes disfrutan 
+              descubrir sabores auténticos. Nuestro compromiso es llevar hasta tu mesa lo mejor de la tradición quesera, 
+              con el cuidado y la dedicación que mereces.
+            </p>
+          </div>
+          
+          <!-- Footer -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    <script src="navbar-session.js"></script>
+
+
+</body>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolución de ventas</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    <script>
+        const token1 = localStorage.getItem("token");
+        const rol = localStorage.getItem("rol");
+
+        if (!token1 || (rol !== "admin" && rol !== "dueno")) {
+            window.location.href = "login.html";
+        }
+
+    </script>
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+
+    <!-- Layout principal -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                style="min-height: 90vh;">
+                <div>
+                    <!-- Logo y título -->
+                    <div class="text-center mb-4">
+                        <img src="images/queso.png" alt="Logo Queso & Sabor" class="rounded-circle mb-2"
+                            style="width: 60px;">
+                        <h4 class="fw-bold">🧀 Queso & Sabor</h4>
+                    </div>
+
+                    <!-- Menú principal -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-pedidos.html">
+                                📦 <span>Pedidos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="disponibilidad-productos.html">
+                                🧀 <span>Productos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-clientes.html">
+                                👥 <span>Clientes</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-roles.html">
+                                🧑 <span>Roles</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="reporte-ventas.html">
+                                📊 <span>Reportes</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cierre de sesión -->
+                <div class="mt-4">
+                    <a class="nav-link text-danger d-flex align-items-center gap-2" href="#" onclick="cerrarSesion()">
+                        🔒 <span>Cerrar sesión</span>
+                    </a>
+                </div>
+            </nav>
+
+
+            <!-- Contenido principal -->
+            <main class="col-md-10 p-0">
+
+                <!-- Breadcrumb, título, tabla, etc. -->
+                <section class="p-0">
+                    <nav aria-label="breadcrumb" class="mb-3 mt-0">
+                        <ol class="breadcrumb bg-black p-2">
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="website.html">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="administrar-pedidos.html">Área de administración</a>
+                            </li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">Evolución en ventas</li>
+                        </ol>
+                    </nav>
+                </section>
+
+                <!-- Botones de navegación entre reportes -->
+                <div class="d-flex justify-content-center gap-3 mb-4">
+                    <a href="evolucion-ventas.html" class="btn btn-outline-primary">📈 Evolución de Ventas</a>
+                    <a href="ranking-ventas.html" class="btn btn-outline-secondary">🏆 Ranking de Ventas</a>
+                    <a href="reporte-ventas.html" class="btn btn-outline-success">📝 Reporte de Ventas</a>
+                </div>
+
+                <div class="container my-5">
+                    <h2 class="text-center mb-4">📊 Evaluación de Ventas por Periodo</h2>
+                    <div class="card p-4 shadow-sm">
+
+                        <!-- Tabla comparativa -->
+                        <h5 class="mb-3">📋 Comparación mensual</h5>
+                        <table class="table table-bordered table-hover mb-4">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Mes</th>
+                                    <th>Ventas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaEvolucion">
+                                <!-- Se llenará dinámicamente -->
+                            </tbody>
+                        </table>
+
+                        <!-- Gráfico de barras -->
+                        <h5 class="mb-3">📊 Visualización Gráfica</h5>
+                        <div id="graficoEvolucion">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+
+                        <!-- Insight destacado -->
+                        <div id="insightEvolucion" class="mt-4">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                        <div class="container my-3">
+                            <div class="d-flex flex-wrap gap-2 align-items-end">
+                                <div>
+                                    <label for="desde" class="form-label">Desde</label>
+                                    <input type="date" id="desde" class="form-control" />
+                                </div>
+                                <div>
+                                    <label for="hasta" class="form-label">Hasta</label>
+                                    <input type="date" id="hasta" class="form-control" />
+                                </div>
+                                <button id="btnFiltrar" class="btn btn-primary">Aplicar filtro</button>
+                                <button id="btnLimpiar" class="btn btn-outline-secondary">Limpiar</button>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+    </div>
+    <script>
+        function formatearMes(mesStr) {
+            const [year, month] = mesStr.split("-");
+            const nombresMes = [
+                "enero", "febrero", "marzo", "abril", "mayo", "junio",
+                "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+            ];
+            const nombreMes = nombresMes[parseInt(month, 10) - 1];
+            return `${nombreMes} de ${year}`;
+        }
+
+        function buildURL() {
+            const base = "http://localhost:8000/pago/reporte/evolucion";
+            const desde = document.getElementById("desde").value;
+            const hasta = document.getElementById("hasta").value;
+
+            const params = new URLSearchParams();
+            if (desde) params.append("desde", desde);
+            if (hasta) params.append("hasta", hasta);
+
+            return params.toString() ? `${base}?${params.toString()}` : base;
+        }
+
+        async function cargarEvolucionVentas() {
+            try {
+                const res = await fetch(buildURL());
+                if (!res.ok) throw new Error("Error al obtener datos");
+
+                const data = await res.json();
+
+                const tablaBody = document.getElementById("tablaEvolucion");
+                const grafico = document.getElementById("graficoEvolucion");
+                const insight = document.getElementById("insightEvolucion");
+
+                tablaBody.innerHTML = "";
+                grafico.innerHTML = "";
+                insight.innerHTML = "";
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    grafico.innerHTML = `<div class="alert alert-warning">No hay datos para el periodo seleccionado.</div>`;
+                    return;
+                }
+
+                const maxVentas = Math.max(...data.map(d => d.monto_total || 0));
+
+                data.forEach((mesData, i) => {
+                    const nombreMes = formatearMes(mesData.mes);
+
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `<td>${nombreMes}</td><td>$${mesData.monto_total.toLocaleString()}</td>`;
+                    tablaBody.appendChild(fila);
+
+                    const porcentaje = maxVentas ? Math.round((mesData.monto_total / maxVentas) * 100) : 0;
+                    const color = i % 2 === 0 ? "bg-warning" : "bg-success";
+                    const barra = `
+                <div class="mb-2">${nombreMes}</div>
+                <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar ${color}" style="width: ${porcentaje}%;">
+                        $${mesData.monto_total.toLocaleString()} ventas
+                    </div>
+                </div>
+            `;
+                    grafico.insertAdjacentHTML("beforeend", barra);
+                });
+
+                if (data.length >= 2) {
+                    const last = data[data.length - 1];
+                    const prev = data[data.length - 2];
+                    const delta = (last.cantidad_pedidos || 0) - (prev.cantidad_pedidos || 0);
+                    const texto = delta >= 0
+                        ? `aumento de <strong>${delta}</strong> pedidos`
+                        : `disminución de <strong>${Math.abs(delta)}</strong> pedidos`;
+
+                    const ultimoMes = formatearMes(last.mes);
+                    insight.innerHTML = `
+                <div class="alert alert-info">
+                    💡 <strong>Insight:</strong> ${ultimoMes} tuvo un ${texto} frente al mes anterior.
+                </div>
+            `;
+                }
+
+            } catch (error) {
+                console.error("❌ Error al cargar evolución de ventas:", error);
+                document.getElementById("graficoEvolucion").innerHTML =
+                    `<div class="alert alert-danger">No se pudo cargar la evolución de ventas.</div>`;
+            }
+        }
+
+        // Eventos de los botones
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("btnFiltrar").addEventListener("click", cargarEvolucionVentas);
+            document.getElementById("btnLimpiar").addEventListener("click", () => {
+                document.getElementById("desde").value = "";
+                document.getElementById("hasta").value = "";
+                cargarEvolucionVentas();
+            });
+
+            // Carga inicial
+            cargarEvolucionVentas();
+        });
+    </script>
+
+
+
+
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+</body>
+
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</html>

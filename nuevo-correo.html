@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizar correo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+
+    <!-- Layout principal -->
+    <div class="container-fluid">
+        <div class="row">
+
+
+            <!-- Sidebar cliente -->
+            <nav class="col-md-2 bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                style="min-height: 100vh;">
+                <div>
+                    <!-- Encabezado con logo -->
+                    <div class="text-center mb-4">
+                        <img src="images/queso.png" alt="Logo Queso & Sabor" class="rounded-circle mb-2"
+                            style="width: 60px;">
+                        <h5 class="fw-bold">🧀 Queso & Sabor</h5>
+                    </div>
+
+                    <!-- Menú de navegación -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="website.html">
+                                🏠 <span>Inicio</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="historial-pedidos.html">
+                                📦 <span>Mis pedidos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="mi-perfil.html">
+                                👤 <span>Mi perfil</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cierre de sesión -->
+                <div class="mt-4">
+                    <a class="nav-link text-danger d-flex align-items-center gap-2" href="#" onclick="cerrarSesion()">
+                        🔒 <span>Cerrar sesión</span>
+                    </a>
+                </div>
+            </nav>
+
+            <main class="col-md-10 p-0">
+                <section class="p-0">
+                    <nav aria-label="breadcrumb" class="mb-3 mt-0">
+                        <ol class="breadcrumb bg-black p-2">
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="website.html">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="mi-perfil.html">Mi perfil</a>
+                            </li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">Actualizar correo</li>
+                        </ol>
+                    </nav>
+                </section>
+
+                <div class="container my-5">
+                    <h2 class="text-center mb-4">📧 Actualizar Correo Electrónico</h2>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <form class="card p-4 shadow-sm">
+                                <h5 class="mb-3">Modificar perfil</h5>
+
+                                <!-- Correo actual -->
+                                <div class="mb-3">
+                                    <label for="correoActual" class="form-label">Correo actual:</label>
+                                    <input type="email" class="form-control" id="correoActual" disabled>
+                                </div>
+
+                                <!-- Nuevo correo -->
+                                <div class="mb-3">
+                                    <label for="nuevoCorreo" class="form-label">Nuevo correo:</label>
+                                    <input type="email" class="form-control" id="nuevoCorreo"
+                                        placeholder="cliente.nuevo@correo.cl" required>
+                                </div>
+
+                                <!-- Confirmar nuevo correo -->
+                                <div class="mb-3">
+                                    <label for="confirmarCorreo" class="form-label">Confirmar nuevo correo:</label>
+                                    <input type="email" class="form-control" id="confirmarCorreo"
+                                        placeholder="Repite el nuevo correo" required>
+                                </div>
+
+                                <!-- Mensajes -->
+                                <div class="alert alert-danger d-none mt-3" id="errorCorreo"></div>
+                                <div class="alert alert-success d-none mt-3" id="successCorreo"></div>
+
+                                <!-- Botones -->
+                                <div class="d-flex justify-content-between mt-4">
+                                    <button type="reset" class="btn btn-outline-danger">Cancelar</button>
+                                    <button type="button" id="btnGuardarCorreo" class="btn btn-primary">Guardar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    // Mostrar correo actual desde localStorage
+                    const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+                    if (usuario && usuario.email) {
+                        document.getElementById("correoActual").value = usuario.email;
+                    }
+
+                    // Enlazar botón Guardar
+                    document.getElementById("btnGuardarCorreo").addEventListener("click", validarCorreo);
+                });
+
+                async function validarCorreo(e) {
+                    e.preventDefault();
+
+                    const nuevoCorreo = document.getElementById("nuevoCorreo").value.trim();
+                    const confirmarCorreo = document.getElementById("confirmarCorreo").value.trim();
+                    const errorDiv = document.getElementById("errorCorreo");
+                    const successDiv = document.getElementById("successCorreo");
+
+                    // Ocultar mensajes previos
+                    errorDiv.classList.add("d-none");
+                    successDiv.classList.add("d-none");
+
+                    // Validación básica
+                    if (!nuevoCorreo || !confirmarCorreo) {
+                        errorDiv.textContent = "⚠️ Debes ingresar y confirmar el nuevo correo.";
+                        errorDiv.classList.remove("d-none");
+                        return;
+                    }
+                    if (nuevoCorreo !== confirmarCorreo) {
+                        errorDiv.textContent = "⚠️ Los correos no coinciden.";
+                        errorDiv.classList.remove("d-none");
+                        return;
+                    }
+
+                    try {
+                        const token = localStorage.getItem("token");
+                        const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+                        const idUsuario = usuario?.id;
+
+                        if (!token || !idUsuario) {
+                            alert("❌ No estás autenticado. Inicia sesión nuevamente.");
+                            return;
+                        }
+
+                        const res = await fetch(`http://localhost:8000/usuario/${idUsuario}/correo`, {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ email: nuevoCorreo })
+                        });
+
+                        const data = await res.json();
+
+                        if (res.ok) {
+                            // ✅ Éxito
+                            document.getElementById("correoActual").value = nuevoCorreo;
+                            document.getElementById("nuevoCorreo").value = "";
+                            document.getElementById("confirmarCorreo").value = "";
+
+                            usuario.email = nuevoCorreo;
+                            localStorage.setItem("usuario", JSON.stringify(usuario));
+
+                            successDiv.textContent = "✅ Correo actualizado correctamente.";
+                            successDiv.classList.remove("d-none");
+                        } else {
+                            // ⚠️ Manejo de errores
+                            if (res.status === 409) {
+                                errorDiv.textContent = "⚠️ El correo ingresado ya está en uso.";
+                            } else if (res.status === 400) {
+                                errorDiv.textContent = "⚠️ Formato de correo inválido.";
+                            } else if (res.status === 403) {
+                                errorDiv.textContent = "⚠️ No puedes cambiar el correo de otro usuario.";
+                            } else if (res.status === 401) {
+                                errorDiv.textContent = "⚠️ Sesión expirada. Inicia sesión nuevamente.";
+                            } else {
+                                errorDiv.textContent = "⚠️ Error inesperado: " + (data.detail || "Intenta nuevamente.");
+                            }
+                            errorDiv.classList.remove("d-none");
+                        }
+                    } catch (error) {
+                        console.error("❌ Error en la solicitud:", error);
+                        errorDiv.textContent = "⚠️ No se pudo conectar con el servidor.";
+                        errorDiv.classList.remove("d-none");
+                    }
+                }
+            </script>
+
+
+
+
+
+            <script>
+                fetch("navbar.html")
+                    .then(res => res.text())
+                    .then(data => {
+                        document.getElementById("navbar").innerHTML = data;
+                    })
+                    .then(() => {
+                        // Ejecutar la actualización una vez cargado el navbar
+                        actualizarNavbar();
+                        actualizarCarritoCount(); // refresca contador al cargar
+                    });
+            </script>
+
+            <script src="navbar-session.js"></script>
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>

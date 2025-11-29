@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carrito de Compras</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <img src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px">
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+
+    <div id="navbar"></div>
+
+    <div class="container mt-5" style="min-height: 90vh;">
+        <div class="card shadow p-4">
+            <h2 class="text-center mb-4">🧾 Boleta de Compra</h2>
+
+            <p><strong>N° Boleta:</strong> <span id="boleta-numero"></span></p>
+            <p><strong>N° Pedido:</strong> <span id="numeroPedido"></span></p>
+
+            <ul id="boleta-productos" class="list-group mb-3"></ul>
+
+            <p><strong>Subtotal:</strong> <span id="boleta-subtotal"></span></p>
+            
+           
+
+            <div class="text-center mt-4">
+                <a href="carrito-de-compras.html" class="btn btn-primary">
+                    Volver al Carrito
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getQueryParam(name) {
+            const url = new URL(window.location.href);
+            return url.searchParams.get(name);
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+
+            // AHORA SÍ: leer boletaId desde la URL
+            let boletaId = getQueryParam("boletaId");
+
+            // Si no vino desde la URL, intenta desde localStorage
+            if (!boletaId) {
+                boletaId = localStorage.getItem("boletaId");
+            } else {
+                localStorage.setItem("boletaId", boletaId);
+            }
+
+            if (!boletaId) {
+                document.body.innerHTML = "<h3>No hay boleta disponible</h3>";
+                return;
+            }
+
+            // Obtener la boleta real desde el backend
+            const resp = await fetch(`http://127.0.0.1:8000/pago/boleta/${boletaId}`);
+            const b = await resp.json();
+
+            // Render correcta
+            document.getElementById("boleta-numero").textContent = b.id || b._id || "—";
+
+            document.getElementById("numeroPedido").textContent = b.numeroPedido|| "—";
+            document.getElementById("boleta-subtotal").textContent = b.subtotal || "—";
+            
+
+            const lista = document.getElementById("boleta-productos");
+            lista.innerHTML = "";
+
+            (b.items || []).forEach(item => {
+                const li = document.createElement("li");
+                li.className = "list-group-item";
+                li.textContent = `${item.nombre} x${item.cantidad} — $${item.subtotal}`;
+                lista.appendChild(li);
+            });
+        });
+    </script>
+
+
+
+
+
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>

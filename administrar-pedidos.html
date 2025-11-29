@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style1.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+    <script>
+        const token = localStorage.getItem("token");
+        const rol = localStorage.getItem("rol");
+
+        if (!token || (rol !== "admin" && rol !== "dueno")) {
+            window.location.href = "login.html";
+        }
+
+    </script>
+    <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+        <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px;"></image>
+        <h1 id="Titulo">QUESO & SABOR.</h1>
+    </div>
+    <div id="navbar"></div>
+
+    <!-- Layout principal -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+
+            <nav class="col-md-2 bg-dark text-white p-3 d-flex flex-column justify-content-between"
+                style="min-height: 90vh;">
+                <div>
+                    <!-- Logo y título -->
+                    <div class="text-center mb-4">
+                        <img src="images/queso.png" alt="Logo Queso & Sabor" class="rounded-circle mb-2"
+                            style="width: 60px;">
+                        <h4 class="fw-bold">🧀 Queso & Sabor</h4>
+                    </div>
+
+                    <!-- Menú principal -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-pedidos.html">
+                                📦 <span>Pedidos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="disponibilidad-productos.html">
+                                🧀 <span>Productos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-clientes.html">
+                                👥 <span>Clientes</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2"
+                                href="administrar-roles.html">
+                                🧑 <span>Roles</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link text-white d-flex align-items-center gap-2" href="reporte-ventas.html">
+                                📊 <span>Reportes</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cierre de sesión -->
+                <div class="mt-4">
+                    <a class="nav-link text-danger d-flex align-items-center gap-2" href="#" onclick="cerrarSesion()">
+                        🔒 <span>Cerrar sesión</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Contenido principal -->
+            <main class="col-md-10 p-0">
+                <!-- Breadcrumb, título, tabla, etc. -->
+                <section class="p-0">
+                    <nav aria-label="breadcrumb" class="mb-3 mt-0">
+                        <ol class="breadcrumb bg-black p-2">
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="website.html">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-white" href="administrar-pedidos.html">Área de administración</a>
+                            </li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">Pedidos</li>
+                        </ol>
+                    </nav>
+                </section>
+
+                <section class="p-3">
+                    
+                    <!-- Tabla de pedidos -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover w-100 mt-3">
+                            <thead class="table-secondary p-2">
+                                <tr>
+                                    <th scope="col">Nº Pedido</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col">Fecha</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col" class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script>
+        const tablaBody = document.querySelector("table tbody");
+        const formatoMoneda = new Intl.NumberFormat("es-CL", {
+            style: "currency",
+            currency: "CLP",
+            minimumFractionDigits: 0
+        });
+
+        function formatearFecha(fechaStr) {
+            const fecha = new Date(fechaStr);
+            return fecha.toLocaleString("es-CL", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
+            });
+        }
+
+        function badgeEstado(estado) {
+            const map = {
+                "pendiente": "bg-warning text-dark",
+                "en preparacion": "bg-info text-dark",
+                "en reparto": "bg-primary",
+                "entregado": "bg-success",
+                "anulado": "bg-danger"
+            };
+            const clase = map[estado] || "bg-secondary";
+            return `<span class="badge ${clase} text-capitalize">${estado}</span>`;
+        }
+
+        async function cargarPedidos() {
+            try {
+                const res = await fetch("http://localhost:8000/despacho/historial");
+                if (!res.ok) throw new Error("Error al obtener pedidos");
+                const data = await res.json();
+
+                tablaBody.innerHTML = "";
+
+                for (const pedido of data) {
+                    const fila = document.createElement("tr");
+
+                    const puedeAnular = !["entregado", "anulado"].includes(pedido.estado.toLowerCase());
+                    const acciones = `
+  <button class="btn btn-sm btn-info me-1" onclick="verDetalle('${pedido._id}')">Ver Detalle</button>
+  ${puedeAnular ? `<button class="btn btn-sm btn-warning" onclick="anularPedido('${pedido._id}')">Anular</button>` : ""}
+`;
+
+
+                    fila.innerHTML = `
+                <td>#${pedido.numeroPedido}</td>
+                <td>${pedido.clienteNombre}</td>
+                <td>${formatearFecha(pedido.fecha || new Date())}</td>
+                <td>${formatoMoneda.format(pedido.total || 0)}</td>
+                <td>${badgeEstado(pedido.estado)}</td>
+                <td class="text-center">${acciones}</td>
+            `;
+                    tablaBody.appendChild(fila);
+                }
+
+            } catch (error) {
+                console.error("❌ Error al cargar pedidos:", error);
+                tablaBody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">No se pudo cargar el historial de pedidos.</td></tr>`;
+            }
+        }
+
+        async function verDetalle(idDespacho) {
+            try {
+                const res = await fetch(`http://localhost:8000/despacho/detalle/${idDespacho}`);
+                if (!res.ok) throw new Error("Error al obtener detalle");
+                const data = await res.json();
+
+                if (data.error) {
+                    alert("❌ " + data.error);
+                    return;
+                }
+
+                const productos = data.productos.map(item => `
+      <li>${item.nombre} x${item.cantidad} → ${formatoMoneda.format(item.precio * item.cantidad)}</li>
+    `).join("");
+
+                alert(`🧾 Pedido #${data.numeroPedido}\nCliente: ${data.clienteNombre}\nEstado: ${data.estado}\nDirección: ${data.direccion}\n\nProductos:\n${productos}`);
+
+            } catch (error) {
+                console.error("❌ Error al ver detalle:", error);
+                alert("No se pudo cargar el detalle del despacho.");
+            }
+        }
+
+        async function anularPedido(idDespacho) {
+            if (!confirm("¿Estás seguro de que deseas anular este pedido? Se eliminará el pedido y el despacho quedará marcado como 'anulado'.")) return;
+
+            try {
+                const res = await fetch(`http://localhost:8000/despacho/anular/${idDespacho}`, {
+                    method: "PUT"
+                });
+
+                const data = await res.json();
+                if (!res.ok || data.error) throw new Error(data.error || "Error al anular");
+
+                alert("✅ Pedido eliminado y despacho marcado como anulado.");
+                cargarPedidos();
+
+            } catch (error) {
+                console.error("❌ Error al anular pedido:", error);
+                alert("No se pudo anular el pedido.");
+            }
+        }
+
+
+        document.addEventListener("DOMContentLoaded", cargarPedidos);
+    </script>
+
+    <script>
+        fetch("navbar.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("navbar").innerHTML = data;
+            })
+            .then(() => {
+                // Ejecutar la actualización una vez cargado el navbar
+                actualizarNavbar();
+                actualizarCarritoCount(); // refresca contador al cargar
+            });
+    </script>
+
+    <script src="navbar-session.js"></script>
+
+
+</body>
+<footer class="bg-black text-white mt-0">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Información de la empresa -->
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <h5>🧀 Queso & Sabor</h5>
+                <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+            </div>
+
+            <!-- Enlaces rápidos -->
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+                <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+                <a href="#" class="text-white text-decoration-none">Despacho</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</html>

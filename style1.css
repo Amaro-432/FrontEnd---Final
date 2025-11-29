@@ -1,0 +1,561 @@
+/* Imagen con zoom cinematográfico */
+.carousel-item img {
+  object-fit: cover;
+  height: 450px;
+  width: 100%;
+  transition: transform 8s ease;
+}
+
+.carousel-item.active img {
+  transform: scale(1.10);
+}
+
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.10),
+    rgba(0,0,0,0.55)
+  );
+  z-index: 1;
+}
+
+.custom-caption {
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  padding: 1.5rem 2rem;
+  border-radius: 14px;
+  animation: fadeUp 0.9s ease;
+}
+
+/* Animación sutil del texto */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Indicadores modernos */
+.carousel-indicators [data-bs-target] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255,255,255,0.7);
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.carousel-indicators .active {
+  background-color: #ffc107;
+  transform: scale(1.3);
+}
+
+/* Flechas mejoradas */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  filter: drop-shadow(0 0 8px rgba(0,0,0,0.7));
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+  opacity: 1;
+}
+
+.carousel {
+  border-radius: 20px;
+}
+
+
+body {
+  background-color: #FFFBEA;
+}
+
+
+.jumbotron-bg{
+  background: url(images/background-queso1.jpg) no-repeat center center;
+  background-size: cover;
+  color: white;
+
+}
+
+.jumbotron1-bg{
+  background: url(images/Background-variedad.jpg) no-repeat center center;
+  background-size: cover;
+  color: white;
+
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: ">"; 
+    padding: 0 8px;
+    color: #6c757d; 
+}
+
+.text-box {
+  background-color: rgba(0, 0, 0, 0.6); 
+  color: #fff;
+  text-align: left;
+  
+}
+
+.text-box h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.text-box p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+
+.icono-carrito {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  padding: 8px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+}
+
+
+.producto-card:hover .icono-carrito {
+  opacity: 1;
+  transform: scale(1);
+}
+
+
+.icono-carrito:hover {
+  background-color: #198754;
+  color: white;
+}
+
+/* ------------------------------ */
+/* SIDEBAR MODERNO */
+/* ------------------------------ */
+
+/* ============================
+   NAVBAR ESTÉTICA MEJORADA
+============================= */
+
+/* Transiciones suaves en todo el navbar */
+.navbar {
+  transition: padding 0.3s ease, background-color 0.3s ease;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+/* Links del navbar */
+.navbar .nav-link {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease, transform 0.25s ease;
+}
+
+/* Efecto hover en enlaces */
+.navbar .nav-link:hover {
+  color: #ffe082 !important;       /* dorado suave */
+  transform: translateY(-2px);
+}
+
+/* Enlace activo — lo puedes usar si después agregas lógica para activarlo */
+.navbar .nav-link.active {
+  color: #fff9c4 !important;
+  font-weight: 600;
+}
+
+/* Logo más suave al pasar sobre él */
+.navbar-brand img {
+  transition: transform 0.3s ease;
+}
+
+.navbar-brand img:hover {
+  transform: rotate(-5deg) scale(1.1);
+}
+
+/* Botón carrito */
+.btn-light {
+  border-radius: 50px;
+  padding: 0.4rem 0.8rem;
+  transition: transform 0.25s ease, background-color 0.3s ease;
+}
+
+.btn-light:hover {
+  background-color: #f8f9fa; /* más claridad */
+  transform: translateY(-2px);
+}
+
+/* Badge carrito más elegante */
+#carrito-count {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.55rem;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+  transition: transform 0.25s ease;
+}
+
+#carrito-count.animate {
+  transform: scale(1.2);
+}
+
+/* Dropdown usuario */
+.dropdown-toggle img {
+  transition: transform 0.25s ease;
+}
+
+.dropdown-toggle:hover img {
+  transform: scale(1.1);
+}
+
+/* Menú desplegable del usuario */
+.dropdown-menu {
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  animation: dropdownFade 0.25s ease;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Items del menú */
+.dropdown-menu .dropdown-item {
+  border-radius: 8px;
+  padding: 0.7rem 1.2rem;
+  transition: background-color 0.25s ease, padding-left 0.25s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: #e3f2fd;
+  padding-left: 1.5rem;
+}
+
+
+/* ------------------------------ */
+/* BREADCRUMB GLASS EFFECT */
+/* ------------------------------ */
+
+.breadcrumb {
+    backdrop-filter: blur(8px);
+    background: rgba(0,0,0,0.45) !important;
+    border-radius: 10px;
+    padding: 8px 15px !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+/* ------------------------------ */
+/* TITULO PRINCIPAL */
+/* ------------------------------ */
+
+h2 {
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #222;
+}
+
+h2::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    margin: 8px auto 0;
+    background: #ffc107;
+    border-radius: 10px;
+}
+
+/* ------------------------------ */
+/* CARD PRINCIPAL */
+/* ------------------------------ */
+
+.card {
+    border-radius: 16px;
+    border: none;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    transition: transform .2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+/* Inputs */
+.form-control, .form-select {
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    transition: box-shadow .2s;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 6px rgba(255,193,7,0.7);
+    border-color: #ffc107;
+}
+
+/* Labels */
+.form-label {
+    font-weight: 600;
+    color: #444;
+}
+
+/* ------------------------------ */
+/* ALERTAS MEJORADAS */
+/* ------------------------------ */
+
+.alert {
+    border-radius: 10px;
+    padding-left: 50px !important;
+    position: relative;
+    animation: aparecer .4s ease;
+}
+
+.alert-success {
+    border-left: 6px solid #28a745;
+}
+.alert-danger {
+    border-left: 6px solid #dc3545;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(10px);}
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------ */
+/* INFO USUARIO (SECCION OCULTA) */
+/* ------------------------------ */
+
+#infoUsuario {
+    animation: fadeIn .4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px);}
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------ */
+/* BOTONES */
+/* ------------------------------ */
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 10px 20px;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+}
+
+/* ------------------------------ */
+/* RESPONSIVE */
+/* ------------------------------ */
+
+@media (max-width: 768px) {
+    nav.bg-dark {
+        min-height: auto !important;
+        text-align: center;
+    }
+
+    nav .nav-link {
+        justify-content: center;
+    }
+
+    main.col-md-10 {
+        padding: 15px;
+    }
+}
+
+/* ==========================================================
+   ESTILO GENERAL DEL CATÁLOGO
+=========================================================== */
+
+/* Fondo del título */
+#Titulo {
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Breadcrumb elegante */
+.breadcrumb {
+  border-radius: 8px;
+  background: linear-gradient(to right, #212529, #000) !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+}
+
+.breadcrumb .breadcrumb-item a {
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.breadcrumb .breadcrumb-item a:hover {
+  color: #ffd54f !important;
+}
+
+/* Línea horizontal sutil */
+hr {
+  opacity: 0.15;
+}
+
+
+
+/* ==========================================================
+   LISTA DE PRODUCTOS
+=========================================================== */
+
+h2 {
+  font-weight: 700;
+  text-shadow: 0px 1px 6px rgba(0,0,0,0.15);
+  color: #333;
+}
+
+/* Grilla con más aire */
+#contenedor-productos {
+  padding: 10px;
+}
+
+/* ==========================================================
+   TARJETAS DE PRODUCTOS (Complemento al estilo anterior)
+=========================================================== */
+
+.producto-card {
+  border-radius: 15px;
+  background: #ffffff;
+  overflow: hidden;
+  border: 1px solid #e4e4e4;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.producto-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.producto-card img {
+  border-radius: 12px;
+}
+
+/* Nombre del producto */
+.producto-card .card-title {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* Imagen del producto */
+#imagen {
+  
+  object-fit: contain;
+  transition: transform 0.35s ease, box-shadow 0.3s ease;
+  border-radius: 18px;
+}
+
+#imagen:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+/* Título del producto */
+#nombre {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+/* Descripción */
+#descripcion {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* Precio */
+.fs-5.fw-bold {
+  font-size: 1.5rem !important;
+  color: #0d6efd;
+}
+
+/* Input cantidad */
+#cantidad {
+  border-radius: 10px;
+  border: 1px solid #ced4da;
+  padding: 8px;
+  transition: border-color 0.3s ease;
+}
+
+#cantidad:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.2);
+}
+
+/* Botón agregar al carrito */
+.btn-primary {
+  font-size: 1.1rem;
+  padding: 10px 25px;
+  border-radius: 12px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(13,110,253,0.4);
+}
+
+/* Subtítulo "Detalles del producto" */
+h5 {
+  font-size: 1.4rem;
+  margin-top: 2rem;
+  font-weight: 600;
+  color: #34495e;
+}
+
+/* Lista de detalles */
+.list-group-item {
+  font-size: 1.05rem;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid #ececec;
+}
+
+.list-group-item:last-child {
+  border-bottom: none;
+}
+
+
+
+
+
+
+
+

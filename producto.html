@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Producto</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style1.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+    crossorigin="anonymous"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="p-3 bg-secondary text-white text-center d-flex justify-content-center align-items-center gap-2">
+    <image src="images/titulo.png" alt="Logo titulo" style="width: 100px; height: 100px"></image>
+    <h1 id="Titulo">QUESO & SABOR.</h1>
+  </div>
+  <div id="navbar"></div>
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-black p-2">
+      <li class="breadcrumb-item">
+        <a class="text-white" href="website.html">Home</a>
+      </li>
+
+      <li class="breadcrumb-item">
+        <a class="text-white" href="catalogo.html">Quesos</a>
+      </li>
+      <li class="breadcrumb-item active text-white" id="breadcrumb-producto" aria-current="page">
+        Cargando...
+      </li>
+
+    </ol>
+  </nav>
+
+  <div class="container-fluid my-5 px-5" style="min-height: 60vh">
+    <div class="card p-4 shadow-sm">
+      <div class="row g-4 align-items-center">
+        <!-- Imagen del producto -->
+        <div class="col-md-4 text-center">
+          <img id="imagen" src="images/queso-placeholder.png" alt="Queso Gruyere" class="img-fluid rounded shadow-sm" />
+
+        </div>
+
+        <!-- Información del producto -->
+        <div class="col-md-8">
+          <h4 class="mb-2" id="nombre"></h4>
+          <p class="text-muted" id="descripcion"></p>
+          <p class="fs-5 fw-bold">Precio: $<span id="precio"></span></p>
+          <p class="fs-5 fw-bold">Stock: <span id="stock"></span></p>
+
+          <!-- Selector de cantidad -->
+          <div class="mb-3">
+            <label for="cantidad" class="form-label">Cantidad:</label>
+            <input type="number" class="form-control w-25" id="cantidad" value="1" min="1" />
+          </div>
+
+          <!-- Botón de acción -->
+          <button class="btn btn-primary">🛒 Agregar al Carrito</button>
+          <div class="container-fluid my-5">
+            <h5>Detalles del producto</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item">
+                Origen: <span id="origen"></span>
+              </li>
+              <li class="list-group-item">
+                Tipo de leche: <span id="leche"></span>
+              </li>
+              <li class="list-group-item">
+                Maduración: <span id="maduracion"></span>
+              </li>
+              <li class="list-group-item">
+                Ideal para: <span id="ideal"></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <!-- Sección de Productos -->
+
+    <h2 class="mb-4 text-center">🧀 Te puede interesar:</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4 p-2">
+      <div id="contenedor-relacionados" class="row row-cols-1 row-cols-md-3 g-4 p-2">
+        <script>
+          async function cargarRelacionados(categoria, idActual) {
+            try {
+              // Traemos productos de la misma categoría
+              const url = new URL("http://localhost:8000/productos/");
+              url.searchParams.append("categoria", categoria);
+
+              const res = await fetch(url);
+              const productos = await res.json();
+
+              const contenedor = document.querySelector(".row.row-cols-1.row-cols-md-3.g-4.p-2");
+              contenedor.innerHTML = "";
+
+              productos
+                .filter(p => p._id !== idActual) // excluimos el producto actual
+                .slice(0, 3) // mostramos solo 3 relacionados
+                .forEach(prod => {
+                  const imagen = prod.imagen ? `http://localhost:8000${prod.imagen}` : "images/queso-placeholder.png";
+
+                  contenedor.innerHTML += `
+          <div class="col">
+            <a href="producto.html?id=${prod._id}" class="text-decoration-none text-dark">
+              <div class="card h-100 shadow-sm producto-card" data-id="${prod._id}" data-precio="${prod.precio}">
+                <div class="icono-carrito"><i class="bi bi-cart-plus"></i></div>
+                <img src="${imagen}" class="card-img-top" alt="${prod.nombre}" />
+                <div class="card-body">
+                  <h5 class="card-title">${prod.nombre}</h5>
+                  <p class="card-text">${prod.descripcion}</p>
+                </div>
+                <div class="card-footer text-end">
+                  <span class="fw-bold text-success">$${prod.precio}</span>
+                </div>
+              </div>
+            </a>
+          </div>`;
+                });
+
+              // Activamos carrito en los relacionados
+              activarCarrito();
+            } catch (error) {
+              console.error("Error al cargar productos relacionados:", error);
+            }
+          }
+        </script>
+
+
+      </div>
+    </div>
+  </div>
+  <script>
+    // =====================
+    //   Función global de carrito
+    // =====================
+    function agregarAlCarrito(producto, cantidad = 1) {
+      let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      let existente = carrito.find(p => p.id === producto.id);
+
+      if (existente) {
+        existente.cantidad += cantidad;
+        existente.subtotal = existente.precio * existente.cantidad;
+      } else {
+        carrito.push({ ...producto, cantidad, subtotal: producto.precio * cantidad });
+      }
+
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+    }
+
+    // =====================
+    //   Confirmación visual
+    // =====================
+    function mostrarConfirmacion(msg) {
+      const alerta = document.createElement("div");
+      alerta.className = "alert alert-success position-fixed top-0 end-0 m-3 shadow";
+      alerta.textContent = msg;
+      document.body.appendChild(alerta);
+      setTimeout(() => alerta.remove(), 3000);
+    }
+
+    // =====================
+    //   Cargar producto por ID
+    // =====================
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    async function cargarProducto() {
+      try {
+        const res = await fetch(`http://localhost:8000/productos/${id}`);
+        if (!res.ok) throw new Error("Producto no encontrado");
+
+        const producto = await res.json();
+
+        document.getElementById("nombre").textContent = producto.nombre;
+
+        document.getElementById("descripcion").textContent = producto.descripcion;
+        document.getElementById("precio").textContent = producto.precio;
+        document.getElementById("breadcrumb-producto").textContent = producto.nombre;
+
+        document.getElementById("stock").textContent = producto.stock
+        document.getElementById("origen").textContent = producto.origen || "No especificado";
+        document.getElementById("leche").textContent = producto.leche || "No especificado";
+        document.getElementById("maduracion").textContent = producto.maduracion || "No especificado";
+        document.getElementById("ideal").textContent = producto.ideal || "No especificado";
+
+
+        const imagen = producto.imagen
+          ? `http://localhost:8000${producto.imagen}`
+          : "images/queso-placeholder.png";
+
+        document.getElementById("imagen").src = imagen;
+        document.getElementById("imagen").alt = producto.nombre;
+
+        // Guardamos el producto en global para usarlo en el carrito
+        window.productoActual = {
+          id: producto._id,
+          nombre: producto.nombre,
+          precio: producto.precio,
+          imagen
+        };
+
+        cargarRelacionados(producto.categoria, producto._id);
+
+
+      } catch (error) {
+        document.querySelector(".container-fluid").innerHTML =
+          "<h3 class='text-center mt-4'>Producto no encontrado</h3>";
+      }
+    }
+
+    // =====================
+    //   Agregar desde botón principal
+    // =====================
+    document.addEventListener("DOMContentLoaded", () => {
+      cargarProducto();
+
+      const btnAgregar = document.querySelector(".btn.btn-primary");
+      const inputCantidad = document.getElementById("cantidad");
+
+      btnAgregar.addEventListener("click", async () => {
+        const producto = window.productoActual;
+        if (!producto) return;
+
+        const cantidad = parseInt(inputCantidad.value);
+        if (isNaN(cantidad) || cantidad < 1) return;
+
+        const token = localStorage.getItem("token");
+        try {
+          const res = await fetch(`http://localhost:8000/carrito/add?idProducto=${producto.id}&cantidad=${cantidad}`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          if (!res.ok) throw new Error("No se pudo agregar al carrito");
+
+          mostrarConfirmacion(`${producto.nombre} agregado al carrito (${cantidad})`);
+
+          // 🔥 Refrescar contador inmediatamente en el navbar
+          actualizarCarritoCount();
+        } catch (error) {
+          console.error("Error al agregar al carrito:", error);
+          alert("No se pudo agregar al carrito");
+        }
+      });
+    });
+
+    // =====================
+    //   Agregar desde productos relacionados
+    // =====================
+    document.addEventListener("DOMContentLoaded", () => {
+      const cards = document.querySelectorAll(".producto-card");
+
+      cards.forEach(card => {
+        const icono = card.querySelector(".icono-carrito");
+
+        icono.addEventListener("click", async function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const id = card.dataset.id;
+          const nombre = card.querySelector(".card-title").textContent.trim();
+          const precio = parseFloat(card.dataset.precio);
+          const imagen = card.querySelector("img").getAttribute("src");
+
+          const productoCarrito = { id, nombre, precio, imagen };
+
+          const token = localStorage.getItem("token");
+          try {
+            const res = await fetch(`http://localhost:8000/carrito/add?idProducto=${id}&cantidad=1`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+
+            if (!res.ok) throw new Error("No se pudo agregar al carrito");
+
+            mostrarConfirmacion(`${nombre} agregado al carrito`);
+
+            // 🔥 Refrescar contador inmediatamente en el navbar
+            actualizarCarritoCount();
+          } catch (error) {
+            console.error("Error al agregar al carrito:", error);
+            alert("No se pudo agregar al carrito");
+          }
+        });
+      });
+    });
+  </script>
+
+  <!-- Navbar -->
+  <script>
+    fetch("navbar.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("navbar").innerHTML = data;
+      })
+      .then(() => {
+        actualizarNavbar(); // viene de navbar-session.js
+        actualizarCarritoCount(); // refresca contador al cargar
+      });
+  </script>
+  <script src="navbar-session.js"></script>
+</body>
+
+<footer class="bg-black text-white mt-0">
+  <div class="container-fluid py-4">
+    <div class="row">
+      <!-- Información de la empresa -->
+      <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+        <h5>🧀 Queso & Sabor</h5>
+        <p class="mb-0">© 2025 Todos los derechos reservados.</p>
+      </div>
+
+      <!-- Enlaces rápidos -->
+      <div class="col-md-6 text-center text-md-end">
+        <a href="#" class="text-white me-3 text-decoration-none">Inicio</a>
+        <a href="#" class="text-white me-3 text-decoration-none">Productos</a>
+        <a href="#" class="text-white me-3 text-decoration-none">Contacto</a>
+        <a href="#" class="text-white text-decoration-none">Despacho</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</html>
